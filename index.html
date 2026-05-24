@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Vehicle Data Comparator</title>
+
+<style>
+    *{
+        box-sizing:border-box;
+        font-family:Arial, sans-serif;
+    }
+
+    body{
+        margin:0;
+        padding:30px;
+        background:#121212;
+        color:white;
+    }
+
+    h1{
+        text-align:center;
+        margin-bottom:30px;
+    }
+
+    .container{
+        display:grid;
+        grid-template-columns:1fr 1fr;
+        gap:20px;
+        margin-bottom:25px;
+    }
+
+    .vehicle-box{
+        background:#1e1e1e;
+        padding:20px;
+        border-radius:12px;
+        border:1px solid #333;
+    }
+
+    .vehicle-box h2{
+        margin-top:0;
+    }
+
+    textarea{
+        width:100%;
+        min-height:120px;
+        resize:vertical;
+        margin-bottom:15px;
+        padding:10px;
+        border-radius:8px;
+        border:none;
+        background:#2b2b2b;
+        color:white;
+    }
+
+    label{
+        display:block;
+        margin-bottom:8px;
+        font-weight:bold;
+    }
+
+    button{
+        width:100%;
+        padding:14px;
+        border:none;
+        border-radius:10px;
+        background:#4f8cff;
+        color:white;
+        font-size:16px;
+        cursor:pointer;
+        transition:0.2s;
+    }
+
+    button:hover{
+        background:#3a76e0;
+    }
+
+    .results{
+        display:grid;
+        grid-template-columns:1fr 1fr 1fr;
+        gap:20px;
+        margin-top:25px;
+    }
+
+    .result-box{
+        background:#1e1e1e;
+        padding:20px;
+        border-radius:12px;
+        border:1px solid #333;
+        min-height:250px;
+    }
+
+    .result-box h3{
+        margin-top:0;
+        text-align:center;
+    }
+
+    ul{
+        padding-left:20px;
+    }
+
+    li{
+        margin-bottom:6px;
+    }
+
+    .same{
+        color:#6dff8c;
+    }
+
+    .onlyA{
+        color:#ff9f6d;
+    }
+
+    .onlyB{
+        color:#6dc7ff;
+    }
+
+    @media(max-width:900px){
+        .container,
+        .results{
+            grid-template-columns:1fr;
+        }
+    }
+</style>
+</head>
+<body>
+
+<h1>Vehicle Data Comparator</h1>
+
+<div class="container">
+
+    <div class="vehicle-box">
+        <h2>Vehicle A</h2>
+
+        <label>Prefix Data</label>
+        <textarea id="aPrefix" placeholder="One item per line"></textarea>
+
+        <label>Base Data</label>
+        <textarea id="aBase" placeholder="One item per line"></textarea>
+
+        <label>Suffix Data</label>
+        <textarea id="aSuffix" placeholder="One item per line"></textarea>
+    </div>
+
+    <div class="vehicle-box">
+        <h2>Vehicle B</h2>
+
+        <label>Prefix Data</label>
+        <textarea id="bPrefix" placeholder="One item per line"></textarea>
+
+        <label>Base Data</label>
+        <textarea id="bBase" placeholder="One item per line"></textarea>
+
+        <label>Suffix Data</label>
+        <textarea id="bSuffix" placeholder="One item per line"></textarea>
+    </div>
+
+</div>
+
+<button onclick="compareData()">Compare Vehicles</button>
+
+<div class="results">
+
+    <div class="result-box">
+        <h3 class="same">Same Data</h3>
+        <ul id="sameList"></ul>
+    </div>
+
+    <div class="result-box">
+        <h3 class="onlyA">Only Vehicle A</h3>
+        <ul id="onlyAList"></ul>
+    </div>
+
+    <div class="result-box">
+        <h3 class="onlyB">Only Vehicle B</h3>
+        <ul id="onlyBList"></ul>
+    </div>
+
+</div>
+
+<script>
+function getLines(id){
+    return document.getElementById(id)
+        .value
+        .split("\n")
+        .map(line => line.trim())
+        .filter(line => line !== "");
+}
+
+function combineVehicleData(prefix, base, suffix){
+    return [
+        ...getLines(prefix),
+        ...getLines(base),
+        ...getLines(suffix)
+    ];
+}
+
+function compareData(){
+
+    const vehicleA = combineVehicleData(
+        "aPrefix",
+        "aBase",
+        "aSuffix"
+    );
+
+    const vehicleB = combineVehicleData(
+        "bPrefix",
+        "bBase",
+        "bSuffix"
+    );
+
+    const setA = new Set(vehicleA);
+    const setB = new Set(vehicleB);
+
+    const same = [...setA].filter(item => setB.has(item));
+    const onlyA = [...setA].filter(item => !setB.has(item));
+    const onlyB = [...setB].filter(item => !setA.has(item));
+
+    displayList("sameList", same);
+    displayList("onlyAList", onlyA);
+    displayList("onlyBList", onlyB);
+}
+
+function displayList(id, items){
+
+    const ul = document.getElementById(id);
+    ul.innerHTML = "";
+
+    if(items.length === 0){
+        ul.innerHTML = "<li>None</li>";
+        return;
+    }
+
+    items.forEach(item => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        ul.appendChild(li);
+    });
+}
+</script>
+
+</body>
+</html>
